@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useTransition, useState } from 'react';
-import { Sparkles, Loader2, Wand2 } from 'lucide-react';
+import { Sparkles, Loader2, Wand2, CalendarIcon } from 'lucide-react';
 import type { EnhanceEntryWithAIOutput } from '@/ai/flows/enhance-entry-with-ai';
 
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,10 @@ import type { Mood, MoodEntry } from '@/lib/types';
 import { enhanceEntryAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 const formSchema = z.object({
   mood: z.enum(['happy', 'neutral', 'sad'], {
@@ -31,10 +35,11 @@ const formSchema = z.object({
   text: z.string().min(1, {
     message: "Your entry can't be empty.",
   }),
+  date: z.date(),
 });
 
 type EntryFormProps = {
-  onAddEntry: (entry: Omit<MoodEntry, 'id' | 'date'>) => void;
+  onAddEntry: (entry: Omit<MoodEntry, 'id'>) => void;
 };
 
 const moodOptions: { value: Mood; label: string; icon: string }[] = [
@@ -52,6 +57,7 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       text: '',
+      date: new Date(),
     },
   });
 
@@ -90,6 +96,7 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
     onAddEntry({
       mood: values.mood as Mood,
       text: values.text,
+      date: values.date.toISOString(),
       enhancedText: enhancement?.enhancedText,
       reflectiveQuestions: enhancement?.reflectiveQuestions,
     });
@@ -97,15 +104,15 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
     setEnhancement(null);
     toast({
       title: 'Entry Saved',
-      description: 'Your mood for today has been logged.',
+      description: 'Your mood has been logged.',
     });
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>How are you feeling today?</CardTitle>
-        <CardDescription>Select a mood and write about your day.</CardDescription>
+        <CardTitle>How are you feeling?</CardTitle>
+        <CardDescription>Log your mood, write about your day, or select a previous date to make a backdated entry.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -138,6 +145,46 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
                     </RadioGroup>
                   </FormControl>
                   <FormMessage className="text-center" />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem className="flex flex-col items-center">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={'outline'}
+                          className={cn(
+                            'w-[240px] pl-3 text-left font-normal',
+                            !field.value && 'text-muted-foreground'
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, 'PPP')
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="center">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date('1900-01-01')
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
                 </FormItem>
               )}
             />

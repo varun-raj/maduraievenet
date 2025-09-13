@@ -1,6 +1,7 @@
 'use client';
 import type { MoodEntry } from '@/lib/types';
 import { useState, useEffect, useCallback } from 'react';
+import { isSameDay } from 'date-fns';
 
 const STORAGE_KEY = 'mood-log-entries';
 
@@ -35,18 +36,37 @@ export function useMoodEntries() {
     }
   };
 
-  const addEntry = useCallback((newEntryData: Omit<MoodEntry, 'id' | 'date'>) => {
+  const addEntry = useCallback((newEntryData: Omit<MoodEntry, 'id'>) => {
     setEntries((prevEntries) => {
-      const newEntry: MoodEntry = {
-        ...newEntryData,
-        id: `${new Date().toISOString()}-${Math.random()}`,
-        date: new Date().toISOString(),
-      };
-      const updatedEntries = [newEntry, ...prevEntries];
-      updateLocalStorage(updatedEntries);
-      return updatedEntries;
+        const entryDate = new Date(newEntryData.date);
+        // Check if an entry for the selected day already exists
+        const existingEntryIndex = prevEntries.findIndex(entry => 
+            isSameDay(new Date(entry.date), entryDate)
+        );
+
+        const newEntry: MoodEntry = {
+            ...newEntryData,
+            id: `${new Date(newEntryData.date).toISOString()}-${Math.random()}`,
+        };
+
+        let updatedEntries;
+        if (existingEntryIndex > -1) {
+            // Replace the existing entry
+            updatedEntries = [...prevEntries];
+            updatedEntries[existingEntryIndex] = newEntry;
+        } else {
+            // Add the new entry
+            updatedEntries = [newEntry, ...prevEntries];
+        }
+
+        // Sort entries by date after adding/updating
+        updatedEntries.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        
+        updateLocalStorage(updatedEntries);
+        return updatedEntries;
     });
-  }, []);
+}, []);
+
 
   return { entries, addEntry, isLoaded };
 }

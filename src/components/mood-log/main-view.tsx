@@ -7,9 +7,12 @@ import { Separator } from '@/components/ui/separator';
 import EntryForm from './entry-form';
 import EntryList from './entry-list';
 import CalendarView from './calendar-view';
+import { isToday } from 'date-fns';
 
 export default function MainView() {
   const { entries, addEntry, isLoaded } = useMoodEntries();
+
+  const todayEntry = entries.find(entry => isToday(new Date(entry.date)));
 
   if (!isLoaded) {
     return (
