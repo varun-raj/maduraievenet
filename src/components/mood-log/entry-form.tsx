@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useTransition, useState } from 'react';
-import { Smile, Meh, Frown, Sparkles, Loader2, Wand2 } from 'lucide-react';
+import { Sparkles, Loader2, Wand2 } from 'lucide-react';
 import type { EnhanceEntryWithAIOutput } from '@/ai/flows/enhance-entry-with-ai';
 
 import { Button } from '@/components/ui/button';
@@ -37,10 +37,10 @@ type EntryFormProps = {
   onAddEntry: (entry: Omit<MoodEntry, 'id' | 'date'>) => void;
 };
 
-const moodOptions: { value: Mood; label: string; icon: React.ReactNode }[] = [
-  { value: 'happy', label: 'Happy', icon: <Smile className="size-10 sm:size-12" /> },
-  { value: 'neutral', label: 'Neutral', icon: <Meh className="size-10 sm:size-12" /> },
-  { value: 'sad', label: 'Sad', icon: <Frown className="size-10 sm:size-12" /> },
+const moodOptions: { value: Mood; label: string; icon: string }[] = [
+  { value: 'happy', label: 'Happy', icon: '😄' },
+  { value: 'neutral', label: 'Neutral', icon: '😐' },
+  { value: 'sad', label: 'Sad', icon: '😢' },
 ];
 
 export default function EntryForm({ onAddEntry }: EntryFormProps) {
@@ -128,10 +128,10 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
                           </FormControl>
                           <FormLabel
                             htmlFor={option.value}
-                            className="flex flex-col items-center gap-2 cursor-pointer text-muted-foreground hover:text-primary transition-colors [&:has([data-state=checked])]:text-primary"
+                            className="flex flex-col items-center gap-2 cursor-pointer p-4 rounded-lg border-2 border-transparent transition-colors [&:has([data-state=checked])]:border-primary [&:has([data-state=checked])]:bg-primary/10"
                           >
-                            {option.icon}
-                            <span className="text-sm font-medium">{option.label}</span>
+                            <span className="text-4xl sm:text-5xl">{option.icon}</span>
+                            <span className="text-sm font-medium text-muted-foreground">{option.label}</span>
                           </FormLabel>
                         </FormItem>
                       ))}
@@ -160,7 +160,7 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
             />
 
             <div className="flex flex-col sm:flex-row gap-2 justify-between">
-              <Button type="button" variant="outline" onClick={handleEnhance} disabled={isEnhancing}>
+              <Button type="button" variant="destructive" onClick={handleEnhance} disabled={isEnhancing}>
                 {isEnhancing ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
