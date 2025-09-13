@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "happy-mood",
+      "description": "A person looking happy.",
+      "imageUrl": "https://picsum.photos/seed/happy/200/200",
+      "imageHint": "joyful person"
+    },
+    {
+      "id": "neutral-mood",
+      "description": "A person with a neutral expression.",
+      "imageUrl": "https://picsum.photos/seed/neutral/200/200",
+      "imageHint": "calm expression"
+    },
+    {
+      "id": "sad-mood",
+      "description": "A person looking sad.",
+      "imageUrl": "https://picsum.photos/seed/sad/200/200",
+      "imageHint": "sad person"
+    }
+  ]
 }

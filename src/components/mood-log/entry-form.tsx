@@ -27,6 +27,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const formSchema = z.object({
   mood: z.enum(['happy', 'neutral', 'sad'], {
@@ -42,11 +44,11 @@ type EntryFormProps = {
   onAddEntry: (entry: Omit<MoodEntry, 'id'>) => void;
 };
 
-const moodOptions: { value: Mood; label: string; icon: string }[] = [
-  { value: 'happy', label: 'Happy', icon: '😄' },
-  { value: 'neutral', label: 'Neutral', icon: '😐' },
-  { value: 'sad', label: 'Sad', icon: '😢' },
-];
+const moodOptions: { value: Mood; label: string; imageId: string }[] = [
+    { value: 'happy', label: 'Happy', imageId: 'happy-mood' },
+    { value: 'neutral', label: 'Neutral', imageId: 'neutral-mood' },
+    { value: 'sad', label: 'Sad', imageId: 'sad-mood' },
+  ];
 
 export default function EntryForm({ onAddEntry }: EntryFormProps) {
   const [isEnhancing, startTransition] = useTransition();
@@ -128,20 +130,22 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
                       defaultValue={field.value}
                       className="flex justify-center gap-4 sm:gap-8"
                     >
-                      {moodOptions.map((option) => (
+                      {moodOptions.map((option) => {
+                        const image = PlaceHolderImages.find(img => img.id === option.imageId);
+                        return (
                         <FormItem key={option.value}>
                           <FormControl>
                             <RadioGroupItem value={option.value} id={option.value} className="sr-only" />
                           </FormControl>
                           <FormLabel
                             htmlFor={option.value}
-                            className="flex flex-col items-center gap-2 cursor-pointer p-4 rounded-lg border-2 border-transparent transition-colors [&:has([data-state=checked])]:border-primary [&:has([data-state=checked])]:bg-primary/10"
+                            className="flex flex-col items-center gap-2 cursor-pointer p-2 rounded-lg border-2 border-transparent transition-colors [&:has([data-state=checked])]:border-primary [&:has([data-state=checked])]:bg-primary/10"
                           >
-                            <span className="text-4xl sm:text-5xl">{option.icon}</span>
+                            {image && <Image src={image.imageUrl} alt={option.label} width={80} height={80} className="rounded-md" data-ai-hint={image.imageHint} />}
                             <span className="text-sm font-medium text-muted-foreground">{option.label}</span>
                           </FormLabel>
                         </FormItem>
-                      ))}
+                      )})}
                     </RadioGroup>
                   </FormControl>
                   <FormMessage className="text-center" />
@@ -207,7 +211,7 @@ export default function EntryForm({ onAddEntry }: EntryFormProps) {
             />
 
             <div className="flex flex-col sm:flex-row gap-2 justify-between">
-              <Button type="button" variant="destructive" onClick={handleEnhance} disabled={isEnhancing}>
+              <Button type="button" variant="outline" onClick={handleEnhance} disabled={isEnhancing}>
                 {isEnhancing ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

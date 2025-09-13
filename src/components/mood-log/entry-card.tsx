@@ -1,25 +1,30 @@
-import type { Mood, MoodEntry } from '@/lib/types';
+import type { MoodEntry } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
 
-const moodIcons: Record<Mood, string> = {
-  happy: '😄',
-  neutral: '😐',
-  sad: '😢',
-};
+const moodImageIds: Record<string, string> = {
+    happy: 'happy-mood',
+    neutral: 'neutral-mood',
+    sad: 'sad-mood',
+  };
 
 type EntryCardProps = {
   entry: MoodEntry;
 };
 
 export default function EntryCard({ entry }: EntryCardProps) {
+    const imageId = moodImageIds[entry.mood];
+    const image = PlaceHolderImages.find(img => img.id === imageId);
+
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">
           {format(new Date(entry.date), 'MMMM d, yyyy')}
         </CardTitle>
-        <span className="text-2xl">{moodIcons[entry.mood]}</span>
+        {image && <Image src={image.imageUrl} alt={entry.mood} width={40} height={40} className="rounded-full" data-ai-hint={image.imageHint} />}
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground whitespace-pre-wrap">
